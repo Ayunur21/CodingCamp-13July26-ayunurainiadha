@@ -1,0 +1,774 @@
+/* ==========================================================================
+   Todo List Dashboard — style.css
+   Sections:
+     1. CSS Custom Properties (light theme + dark theme overrides)
+     2. Base Reset
+     3. Typography helpers
+     4. Dashboard layout (main grid + breakpoints)
+     5. Widget card base
+     6. Greeting Widget
+     7. Focus Timer Widget
+     8. Todo List Widget
+     9. Quick Links Widget
+    10. Theme Toggle
+    11. Shared form elements (inputs, buttons)
+    12. Error / alert messages
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. CSS Custom Properties
+   ========================================================================== */
+
+:root {
+  /* --- Colours: light theme --- */
+  --color-bg:          #f0f2f5;       /* page background              */
+  --color-surface:     #ffffff;       /* widget card background       */
+  --color-surface-alt: #f7f8fa;       /* subtle inner surface         */
+  --color-border:      #d1d5db;       /* borders                      */
+  --color-text:        #111827;       /* primary text                 */
+  --color-text-muted:  #6b7280;       /* secondary / muted text       */
+  --color-accent:      #4f46e5;       /* primary accent (indigo)      */
+  --color-accent-hover:#4338ca;       /* accent hover state           */
+  --color-accent-text: #ffffff;       /* text on accent backgrounds   */
+  --color-error:       #dc2626;       /* validation / error messages  */
+  --color-success:     #16a34a;       /* success indicators           */
+  --color-disabled-bg: #e5e7eb;       /* disabled button background   */
+  --color-disabled-text:#9ca3af;      /* disabled button text         */
+  --color-strikethrough:#6b7280;      /* completed task text colour   */
+
+  /* --- Spacing scale --- */
+  --space-xs:  0.25rem;   /*  4px */
+  --space-sm:  0.5rem;    /*  8px */
+  --space-md:  1rem;      /* 16px */
+  --space-lg:  1.5rem;    /* 24px */
+  --space-xl:  2rem;      /* 32px */
+  --space-2xl: 3rem;      /* 48px */
+
+  /* --- Typography --- */
+  --font-family:       'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-family-mono:  'Courier New', Courier, monospace;
+  --font-size-xs:      0.75rem;    /* 12px */
+  --font-size-sm:      0.875rem;   /* 14px */
+  --font-size-base:    1rem;       /* 16px */
+  --font-size-lg:      1.125rem;   /* 18px */
+  --font-size-xl:      1.5rem;     /* 24px */
+  --font-size-2xl:     2rem;       /* 32px */
+  --font-size-3xl:     3rem;       /* 48px */
+  --font-size-4xl:     4rem;       /* 64px */
+
+  /* --- Border radius --- */
+  --radius-sm:   0.25rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-full: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-sm:  0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md:  0 4px 6px -1px rgba(0, 0, 0, 0.07),
+                0 2px 4px -1px rgba(0, 0, 0, 0.05);
+  --shadow-lg:  0 10px 15px -3px rgba(0, 0, 0, 0.08),
+                0 4px 6px -2px rgba(0, 0, 0, 0.04);
+
+  /* --- Transitions (Req 6.2: theme switch ≤ 300 ms) --- */
+  --transition-theme:  background-color 250ms ease, color 250ms ease,
+                       border-color 250ms ease, box-shadow 250ms ease;
+  --transition-fast:   150ms ease;
+}
+
+/* --- Dark theme overrides (Req 6.1, 6.3) --- */
+html[data-theme="dark"] {
+  --color-bg:          #0f1117;
+  --color-surface:     #1c1f26;
+  --color-surface-alt: #252830;
+  --color-border:      #374151;
+  --color-text:        #f9fafb;
+  --color-text-muted:  #9ca3af;
+  --color-accent:      #818cf8;
+  --color-accent-hover:#6366f1;
+  --color-accent-text: #0f1117;
+  --color-error:       #f87171;
+  --color-success:     #4ade80;
+  --color-disabled-bg: #374151;
+  --color-disabled-text:#6b7280;
+  --color-strikethrough:#6b7280;
+  --shadow-sm:  0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md:  0 4px 6px -1px rgba(0, 0, 0, 0.4),
+                0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg:  0 10px 15px -3px rgba(0, 0, 0, 0.5),
+                0 4px 6px -2px rgba(0, 0, 0, 0.3);
+}
+
+
+/* ==========================================================================
+   2. Base Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: var(--transition-theme);
+  /* Prevent horizontal overflow at any viewport (Req 8.5) */
+  overflow-x: hidden;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+button {
+  font-size: var(--font-size-base);
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+}
+
+
+/* ==========================================================================
+   3. Typography helpers
+   ========================================================================== */
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+
+/* ==========================================================================
+   4. Dashboard layout (Req 8.5 — no horizontal scroll 320 px – 2560 px)
+   ========================================================================== */
+
+main {
+  min-height: 100vh;
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+  /* Default: single column (covers 320 px baseline) */
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "greeting"
+    "timer"
+    "todo"
+    "links"
+    "theme";
+  /* Keep content from exceeding a comfortable reading width on giant screens */
+  max-width: 2400px;
+  margin-inline: auto;
+}
+
+/* ── 768 px: 2-column grid ── */
+@media (min-width: 768px) {
+  main {
+    padding: var(--space-lg);
+    gap: var(--space-lg);
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "greeting timer"
+      "todo     links"
+      "theme    theme";
+  }
+}
+
+/* ── 1280 px: asymmetric 3-column dashboard ── */
+@media (min-width: 1280px) {
+  main {
+    padding: var(--space-xl);
+    gap: var(--space-xl);
+    grid-template-columns: 2fr 1.5fr 1.5fr;
+    grid-template-areas:
+      "greeting greeting timer"
+      "todo     todo      links"
+      "theme    theme     theme";
+  }
+}
+
+/* ── 2560 px: proportionally wider, still no overflow ── */
+@media (min-width: 2560px) {
+  main {
+    padding: var(--space-2xl);
+    gap: var(--space-2xl);
+    grid-template-columns: 2fr 1.5fr 1.5fr;
+  }
+}
+
+/* Named grid areas */
+main > section[aria-label="Greeting"]    { grid-area: greeting; }
+main > section[aria-label="Focus Timer"] { grid-area: timer;    }
+main > section[aria-label="To-Do List"]  { grid-area: todo;     }
+main > section[aria-label="Quick Links"] { grid-area: links;    }
+main > nav[aria-label="Theme settings"]  { grid-area: theme;    }
+
+
+/* ==========================================================================
+   5. Widget card base
+   ========================================================================== */
+
+main > section,
+main > nav {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  transition: var(--transition-theme);
+}
+
+main > section h2 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-sm);
+  transition: var(--transition-theme);
+}
+
+
+/* ==========================================================================
+   6. Greeting Widget
+   ========================================================================== */
+
+section[aria-label="Greeting"] header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+#greeting-text {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  transition: var(--transition-theme);
+}
+
+@media (min-width: 768px) {
+  #greeting-text {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+#clock {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  font-family: var(--font-family-mono);
+  color: var(--color-accent);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  transition: var(--transition-theme);
+}
+
+@media (min-width: 768px) {
+  #clock {
+    font-size: var(--font-size-4xl);
+  }
+}
+
+#date {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  transition: var(--transition-theme);
+}
+
+/* Name input row */
+section[aria-label="Greeting"] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+section[aria-label="Greeting"] > div label[for="name-input"] {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: var(--transition-theme);
+}
+
+#name-input {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+#name-submit {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   7. Focus Timer Widget
+   ========================================================================== */
+
+section[aria-label="Focus Timer"] {
+  align-items: center;
+  text-align: center;
+}
+
+#timer-display {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-4xl);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+  line-height: 1;
+  padding: var(--space-md) 0;
+  transition: var(--transition-theme);
+}
+
+@media (min-width: 1280px) {
+  #timer-display {
+    font-size: 5rem;
+  }
+}
+
+/* Timer button group */
+section[aria-label="Focus Timer"] > div {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+#timer-start {
+  background-color: var(--color-success);
+  color: #ffffff;
+  border: none;
+}
+
+#timer-start:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+#timer-stop {
+  background-color: var(--color-error);
+  color: #ffffff;
+  border: none;
+}
+
+#timer-stop:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+#timer-reset {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition: var(--transition-theme);
+}
+
+#timer-reset:hover:not(:disabled) {
+  background-color: var(--color-border);
+}
+
+/* Disabled state (Req 3.7, 3.8) */
+#timer-start:disabled,
+#timer-stop:disabled,
+#timer-reset:disabled {
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-bg);
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  transition: var(--transition-theme);
+}
+
+
+/* ==========================================================================
+   8. Todo List Widget
+   ========================================================================== */
+
+/* Input row */
+section[aria-label="To-Do List"] > div:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+section[aria-label="To-Do List"] > div:first-of-type label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: var(--transition-theme);
+}
+
+#todo-input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+#todo-add,
+#todo-sort {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#todo-sort {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition: var(--transition-theme);
+}
+
+#todo-sort:hover {
+  background-color: var(--color-border);
+}
+
+/* Task list */
+#todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  overflow-y: auto;
+  max-height: 360px;
+  padding-right: var(--space-xs);
+}
+
+/* Scrollbar styling (best-effort; not all browsers support) */
+#todo-list::-webkit-scrollbar {
+  width: 4px;
+}
+#todo-list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+/* Individual task item */
+#todo-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-theme);
+}
+
+#todo-list li:hover {
+  border-color: var(--color-accent);
+}
+
+/* Task description span */
+#todo-list li .task-description {
+  flex: 1;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  word-break: break-word;
+  transition: var(--transition-theme);
+}
+
+/* Completed task — strikethrough (Req 4.8) */
+#todo-list li.task-completed .task-description {
+  text-decoration: line-through;
+  color: var(--color-strikethrough);
+  transition: var(--transition-theme);
+}
+
+/* Task action buttons */
+#todo-list li .task-complete,
+#todo-list li .task-edit,
+#todo-list li .task-delete {
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+
+#todo-list li .task-complete:hover {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+#todo-list li .task-edit:hover {
+  background-color: rgba(79, 70, 229, 0.12);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+#todo-list li .task-delete:hover {
+  background-color: rgba(220, 38, 38, 0.12);
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* Edit mode inline input */
+#todo-list li input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  /* inherits .input styles below */
+}
+
+
+/* ==========================================================================
+   9. Quick Links Widget
+   ========================================================================== */
+
+/* Form rows */
+section[aria-label="Quick Links"] > div:first-of-type {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+section[aria-label="Quick Links"] > div:first-of-type label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: var(--transition-theme);
+}
+
+section[aria-label="Quick Links"] > div:first-of-type #link-add {
+  grid-column: 1 / -1;
+}
+
+/* Links container */
+#links-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Individual link item — wraps button + delete */
+#links-container .link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: var(--space-xs) var(--space-sm);
+  transition: var(--transition-theme);
+}
+
+#links-container .link-item:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Link open button (pill label) */
+#links-container .link-open {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+#links-container .link-open:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* Link delete button */
+#links-container .link-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: color var(--transition-fast),
+              background-color var(--transition-fast);
+}
+
+#links-container .link-delete:hover {
+  color: var(--color-error);
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+
+/* ==========================================================================
+   10. Theme Toggle (Req 6.1, 6.2)
+   ========================================================================== */
+
+nav[aria-label="Theme settings"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-sm) var(--space-lg);
+  /* Compact height for the nav bar */
+  min-height: unset;
+}
+
+#theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast),
+              border-color 250ms ease;
+}
+
+#theme-toggle:hover {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Light theme indicator: show sun emoji, hide moon */
+#theme-toggle::before {
+  content: "☀️";
+  font-style: normal;
+}
+
+/* Dark theme indicator: switch to moon (Req 6.1) */
+html[data-theme="dark"] #theme-toggle::before {
+  content: "🌙";
+}
+
+/* Visually update the button label per theme */
+#theme-toggle .theme-label-light {
+  display: inline;
+}
+#theme-toggle .theme-label-dark {
+  display: none;
+}
+
+html[data-theme="dark"] #theme-toggle .theme-label-light {
+  display: none;
+}
+html[data-theme="dark"] #theme-toggle .theme-label-dark {
+  display: inline;
+}
+
+
+/* ==========================================================================
+   11. Shared form elements — inputs & buttons
+   ========================================================================== */
+
+/* Base input */
+input[type="text"],
+input[type="url"] {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition-fast),
+              background-color 250ms ease,
+              color 250ms ease;
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+html[data-theme="dark"] input[type="text"]:focus,
+html[data-theme="dark"] input[type="url"]:focus {
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+/* Base button (primary) */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              opacity var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+
+/* ==========================================================================
+   12. Error / alert messages (Req 4.3, 5.3, 5.4, 7.7)
+   ========================================================================== */
+
+#todo-error,
+#link-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+  min-height: 1.25em;        /* reserve space so layout doesn't jump */
+  padding: 0 var(--space-xs);
+  transition: color 250ms ease;
+}
+
+/* Hide error elements when they have no text content */
+#todo-error:empty,
+#link-error:empty {
+  display: none;
+}

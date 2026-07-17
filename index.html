@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+
+      <!-- Greeting Widget -->
+      <section aria-label="Greeting">
+        <header>
+          <p id="greeting-text"></p>
+          <p id="clock"></p>
+          <p id="date"></p>
+        </header>
+        <div>
+          <label for="name-input">Your name</label>
+          <input
+            type="text"
+            id="name-input"
+            maxlength="50"
+            placeholder="Enter your name"
+            autocomplete="off"
+          />
+          <button type="button" id="name-submit">Save Name</button>
+        </div>
+      </section>
+
+      <!-- Focus Timer Widget -->
+      <section aria-label="Focus Timer">
+        <h2>Focus Timer</h2>
+        <p id="timer-display">25:00</p>
+        <div>
+          <button type="button" id="timer-start">Start</button>
+          <button type="button" id="timer-stop">Stop</button>
+          <button type="button" id="timer-reset">Reset</button>
+        </div>
+      </section>
+
+      <!-- Todo List Widget -->
+      <section aria-label="To-Do List">
+        <h2>To-Do List</h2>
+        <div>
+          <label for="todo-input">New task</label>
+          <input
+            type="text"
+            id="todo-input"
+            maxlength="500"
+            placeholder="Add a new task…"
+            autocomplete="off"
+          />
+          <button type="button" id="todo-add">Add</button>
+          <button type="button" id="todo-sort">Sort</button>
+        </div>
+        <p id="todo-error" role="alert" aria-live="polite"></p>
+        <ul id="todo-list" aria-label="Task list"></ul>
+      </section>
+
+      <!-- Quick Links Widget -->
+      <section aria-label="Quick Links">
+        <h2>Quick Links</h2>
+        <div>
+          <label for="link-label-input">Label</label>
+          <input
+            type="text"
+            id="link-label-input"
+            maxlength="50"
+            placeholder="Link label"
+            autocomplete="off"
+          />
+          <label for="link-url-input">URL</label>
+          <input
+            type="url"
+            id="link-url-input"
+            maxlength="2048"
+            placeholder="https://example.com"
+            autocomplete="off"
+          />
+          <button type="button" id="link-add">Add Link</button>
+        </div>
+        <p id="link-error" role="alert" aria-live="polite"></p>
+        <div id="links-container" aria-label="Saved links"></div>
+      </section>
+
+      <!-- Theme Toggle -->
+      <nav aria-label="Theme settings">
+        <button type="button" id="theme-toggle" aria-label="Toggle dark mode">
+          Toggle Theme
+        </button>
+      </nav>
+
+    </main>
+  </body>
+</html>
